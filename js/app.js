@@ -28,7 +28,6 @@ function goNav(id){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   const nb=document.getElementById('nb-'+id);if(nb)nb.classList.add('active');
   if(id==='home')updateHome();
-  if(id==='cards'){renderCards();}
   if(id==='prog')renderProg();
   if(id==='learn'){initLearn();}
   if(id==='stories'){initStoriesScreen();}
@@ -44,7 +43,6 @@ function updateHome(){
   document.getElementById('h-streak').textContent=S.streak;
   document.getElementById('h-words').textContent=S.wl.filter(k=>!k.startsWith('A:')).length;
   document.getElementById('h-coins').textContent=S.coins;
-  document.getElementById('h-cards-ct').textContent=(S.collection||[]).length;
   initDailyWord();
 }
 
@@ -192,61 +190,11 @@ function checkWSsel(){
 }
 function renderWSWords(){const w=document.getElementById('ws-words');w.innerHTML='';wsTarget.forEach(word=>{const el=document.createElement('div');el.className='ws-word ge'+(wsFound.includes(word.t)?' found':'');el.textContent=word.g;const hint=document.createElement('small');hint.textContent=word.e;el.appendChild(hint);w.appendChild(el);});}
 
-/* ═══════════════════════════
-   TRADING CARDS
-═══════════════════════════ */
-function switchCardsTab(tab){currentCardsTab=tab;document.getElementById('ctab-shop').classList.toggle('active',tab==='shop');document.getElementById('ctab-collection').classList.toggle('active',tab==='collection');renderCards();}
-function renderCards(){
-  document.getElementById('cards-coins').textContent=S.coins;
-  const content=document.getElementById('cards-content');
-  if(currentCardsTab==='shop'){
-    let html='<div class="sec-label">Buy a Pack</div><div class="pack-row">';
-    PACKS.forEach(p=>{html+='<div class="pack-card '+p.color+'" onclick="buyPack(\''+p.id+'\')"><div class="pack-ico">'+p.ico+'</div><div class="pack-name">'+p.name+'</div><div class="pack-cost">🪙 '+p.cost+'</div><div class="pack-desc">'+p.desc+'</div></div>';});
-    html+='</div><div class="sec-label" style="margin-top:0.4rem">Earn Coins 🪙</div><div style="margin:0 1rem 0.75rem;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:0.85rem;font-size:0.75rem;color:var(--smoke);line-height:2.1">✅ Quiz correct: <strong style="color:var(--gold)">+3🪙</strong> · 🃏 Flashcard: <strong style="color:var(--gold)">+1🪙</strong><br>🔗 Match round: <strong style="color:var(--gold)">+5🪙</strong> · 🔎 Word Hunt: <strong style="color:var(--gold)">+2🪙</strong><br>📝 Sentence Builder: <strong style="color:var(--gold)">+3🪙</strong> · ✍️ Writing: <strong style="color:var(--gold)">+2🪙</strong><br>📜 Fidel explore: <strong style="color:var(--gold)">+1🪙</strong> · 👁️ Recognition: <strong style="color:var(--gold)">+2🪙</strong></div><div class="sgap"></div>';
-    content.innerHTML=html;
-  }else{
-    const owned=S.collection||[];
-    if(!owned.length){content.innerHTML='<div class="empty-collection">No cards yet!<br>Buy packs in the Shop tab. 🃏</div>';return;}
-    const counts={};owned.forEach(id=>{counts[id]=(counts[id]||0)+1;});
-    const unique=[...new Set(owned)].sort((a,b)=>{const order={legendary:0,rare:1,common:2};return (order[ALL_CARDS.find(c=>c.id===a)?.rarity]||2)-(order[ALL_CARDS.find(c=>c.id===b)?.rarity]||2);});
-    let html='<div style="padding:0 1rem 0.4rem;font-size:0.7rem;color:var(--smoke)">'+unique.length+' unique · '+owned.length+' total · '+ALL_CARDS.length+' collectible</div><div class="card-grid">';
-    unique.forEach(id=>{const card=ALL_CARDS.find(c=>c.id===id);if(!card)return;html+='<div class="card-item card-'+card.rarity+'"><div class="card-rarity">'+card.rarity+'</div><div class="card-art">'+card.art+'</div><div class="card-ge ge">'+card.g+'</div><div class="card-en">'+card.e+'</div><div class="card-tr">'+card.t+'</div>'+(counts[id]>1?'<div class="card-count">×'+counts[id]+'</div>':'')+'</div>';});
-    html+='</div><div class="sgap"></div>';content.innerHTML=html;
-  }
-}
-function buyPack(packId){
-  const pack=PACKS.find(p=>p.id===packId);
-  if((S.coins||0)<pack.cost){toast('Need 🪙'+pack.cost+' — keep playing to earn more!');return;}
-  S.coins-=pack.cost;S.packsOpened=(S.packsOpened||0)+1;
-  const count=packId==='starter'?5:3;const drawn=[];
-  for(let i=0;i<count;i++){
-    let pool;
-    if(pack.guaranteed==='rare'&&i===0)pool=ALL_CARDS.filter(c=>c.rarity==='rare');
-    else if(packId==='legend'){const r=Math.random();if(i===0&&r<0.25)pool=ALL_CARDS.filter(c=>c.rarity==='legendary');else if(r<0.5)pool=ALL_CARDS.filter(c=>c.rarity==='rare');else pool=ALL_CARDS.filter(c=>c.rarity==='common');}
-    else if(pack.draw)pool=pack.draw(i);
-    else pool=ALL_CARDS.filter(c=>c.rarity==='common');
-    if(!pool.length)pool=ALL_CARDS.filter(c=>c.rarity==='common');
-    drawn.push(pool[Math.floor(Math.random()*pool.length)]);
-  }
-  drawn.forEach(card=>{S.collection=S.collection||[];S.collection.push(card.id);});
-  save();updateHome();checkAch();
-  const overlay=document.getElementById('pack-overlay');
-  const revealWrap=document.getElementById('pack-cards-reveal');revealWrap.innerHTML='';
-  const rarityColors={common:'var(--smoke)',rare:'var(--rare)',legendary:'var(--legend)'};
-  drawn.forEach((card,i)=>{
-    const div=document.createElement('div');div.className='reveal-card card-'+card.rarity;
-    div.innerHTML='<div class="reveal-rarity" style="color:'+rarityColors[card.rarity]+'">★ '+card.rarity+'</div><div class="reveal-art">'+card.art+'</div><div class="card-ge ge" style="font-size:1.6rem">'+card.g+'</div><div style="font-size:0.82rem;color:var(--smoke);margin-top:0.2rem">'+card.e+'</div><div style="font-size:0.7rem;font-style:italic;color:var(--gold)">'+card.t+'</div>';
-    revealWrap.appendChild(div);setTimeout(()=>div.classList.add('show'),(i+1)*350);
-  });
-  overlay.classList.remove('hidden');
-}
-function closePackOverlay(){document.getElementById('pack-overlay').classList.add('hidden');renderCards();}
-
 /* PROGRESS */
 function renderProg(){
   const list=document.getElementById('prog-list');list.innerHTML='';
   CATS.forEach(c=>{const d=V[c],learned=S.cw?.[c]||0,total=d.words.length,pct=Math.round(learned/total*100);const el=document.createElement('div');el.className='prog-item';el.innerHTML='<div class="prog-hdr"><div class="prog-cat">'+d.icon+' '+d.label+'</div><div class="prog-ct">'+learned+'/'+total+'</div></div><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div>';list.appendChild(el);});
-  [{cat:'✍️ Fidel Script',ct:(S.fidelLearned||0)+'/'+FIDEL.length,pct:Math.round((S.fidelLearned||0)/FIDEL.length*100)},{cat:'📝 Grammar Exercises',ct:(S.sbCorrect||0)+' done',pct:Math.min(100,Math.round((S.sbCorrect||0)/SB_EXERCISES.length*100))},{cat:'🃏 Card Collection',ct:[...new Set(S.collection||[])].length+'/'+ALL_CARDS.length,pct:Math.round([...new Set(S.collection||[])].length/ALL_CARDS.length*100)},{cat:'🔊 TTS Listens',ct:(S.ttsCount||0)+' times',pct:Math.min(100,(S.ttsCount||0)*5)}].forEach(({cat,ct,pct})=>{const el=document.createElement('div');el.className='prog-item';el.innerHTML='<div class="prog-hdr"><div class="prog-cat">'+cat+'</div><div class="prog-ct">'+ct+'</div></div><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div>';list.appendChild(el);});
+  [{cat:'✍️ Fidel Script',ct:(S.fidelLearned||0)+'/'+FIDEL.length,pct:Math.round((S.fidelLearned||0)/FIDEL.length*100)},{cat:'📝 Grammar Exercises',ct:(S.sbCorrect||0)+' done',pct:Math.min(100,Math.round((S.sbCorrect||0)/SB_EXERCISES.length*100))},{cat:'🔊 TTS Listens',ct:(S.ttsCount||0)+' times',pct:Math.min(100,(S.ttsCount||0)*5)}].forEach(({cat,ct,pct})=>{const el=document.createElement('div');el.className='prog-item';el.innerHTML='<div class="prog-hdr"><div class="prog-cat">'+cat+'</div><div class="prog-ct">'+ct+'</div></div><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div>';list.appendChild(el);});
   const el=document.createElement('div');el.className='prog-item prog-total';const totW=CATS.reduce((s,c)=>s+V[c].words.length,0);const totL=S.wl.filter(k=>!k.startsWith('A:')).length;el.innerHTML='<div class="prog-hdr"><div class="prog-cat" style="color:var(--gold)">🌟 All Vocabulary</div><div class="prog-ct">'+totL+'/'+totW+'</div></div><div class="prog-bar"><div class="prog-fill" style="width:'+Math.round(totL/totW*100)+'%"></div></div>';list.appendChild(el);
   // Achievements summary
   const unlocked=ACHS.filter(a=>S.wl.includes('A:'+a.id));

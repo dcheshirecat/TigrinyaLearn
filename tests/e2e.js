@@ -113,12 +113,28 @@ const check = (cond, msg) => { console.log((cond ? '  ok   ' : '  FAIL ') + msg)
   await shot('practice');
   await page.click('.p-tile:has-text("Practise your mistakes")');
   check(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-review' && rvQ.length > 0), '"Practise your mistakes" drills the words answered wrong');
+  // Me tab: profile + pet + shop
   await page.evaluate(() => goNav('prog'));
-  await page.click('.me-cards');
-  check(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-cards' && document.getElementById('nb-prog').classList.contains('active')), 'card collection opens from Me');
+  check(await page.isVisible('.profile .pf-name') && (await page.locator('.pf-stat').count()) === 8, 'Me shows the profile and 8 stats');
+  await page.click('.pf-av');
+  await page.click('#av-tabs button[data-t="color"]'); await page.click('.av-swatch >> nth=3');
+  await page.fill('#av-name', 'Selam'); await page.click('.av-save');
+  check(await page.evaluate(() => S.name === 'Selam' && S.avatar.bg === AV_COLORS[3]), 'avatar editor saves name and colour');
+  await page.click('.me-tile.pet-t');
+  await page.click('.adopt >> nth=0'); await page.fill('#pet-name', 'Harmaz'); await page.click('#pet-body .btn:not(.ghost)');
+  check(await page.evaluate(() => S.pet && S.pet.species === 'elephant' && petStage().id === 'egg'), 'adopting a pet starts with an egg');
+  await page.evaluate(() => { addXP(PET_STAGES[1].xp); logActivity(); });
+  check(await page.evaluate(() => petStage().id === 'baby'), 'earning XP hatches the egg');
+  await page.evaluate(() => { S.coins = 100; save(); openShop('food'); });
+  await page.click('.shop-item:has-text("Watermelon") .btn');
+  await page.evaluate(() => { S.pet.food = 20; goNav('pet'); });
+  await page.click('.inv-item:has-text("🍉")');
+  check(await page.evaluate(() => S.pet.food === 60 && S.owned['food-fruit'] === 0), 'buying and feeding the favourite food fills the pet up');
+  await shot('pet');
+  check(await page.evaluate(() => document.getElementById('nb-prog').classList.contains('active')), 'Me stays highlighted on the pet screen');
 
   // Every other screen opens
-  for (const id of ['learn', 'stories', 'cards', 'prog', 'practice', 'path', 'build', 'wordbuild', 'home']) {
+  for (const id of ['learn', 'stories', 'shop', 'prog', 'practice', 'path', 'pet', 'build', 'wordbuild', 'home']) {
     await page.evaluate(id => goNav(id), id);
     await page.waitForTimeout(120);
   }
@@ -142,6 +158,7 @@ const check = (cond, msg) => { console.log((cond ? '  ok   ' : '  FAIL ') + msg)
   const flash = await page.evaluate(() => { fcAns(true); return getComputedStyle(document.querySelector('.fc-inner')).transform; });
   check(flash === 'none', 'next flashcard starts face-down with no flip animation (transform: ' + flash + ')');
 
+  check((await page.locator('button:visible', {hasText: 'Add to Collection'}).count()) === 0, 'no leftover trading-card buttons on screen');
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll end-to-end checks passed.');

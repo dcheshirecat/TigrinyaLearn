@@ -12,11 +12,6 @@
 </head>
 <body>
 <div class="toast" id="toast"></div>
-<div class="pack-overlay hidden" id="pack-overlay">
-  <div class="pack-open-title">📦 Pack Opened!</div>
-  <div class="pack-cards-reveal" id="pack-cards-reveal"></div>
-  <button class="pack-close-btn" onclick="closePackOverlay()">Add to Collection ✓</button>
-</div>
 
 <!-- NAV -->
 <nav class="nav" aria-label="Main">
@@ -38,6 +33,7 @@
       <div class="hm-pills">
         <span class="pill pill-lv" id="h-level">Lv 1</span>
         <span class="pill pill-coin">🪙 <span id="h-coins">0</span></span>
+        <button class="h-avatar" id="h-avatar" onclick="goNav('prog')" aria-label="Your profile"></button>
       </div>
     </div>
 
@@ -48,7 +44,7 @@
       </div>
       <div class="goal-info">
         <div class="goal-streak" id="h-streak-line">🔥 <span id="h-days">0</span>-day streak</div>
-        <div class="goal-sub"><span id="h-words">0</span> words learned · <span id="h-cards-ct">0</span> cards · best run <span id="h-streak">0</span></div>
+        <div class="goal-sub"><span id="h-words">0</span> words learned · best run <span id="h-streak">0</span></div>
         <div class="goal-xp"><span id="h-lvname">Level 1</span><span id="h-xp">0 / 100 XP</span></div>
         <div class="xp-bar"><div class="xp-fill" id="h-xpbar" style="width:0%"></div></div>
       </div>
@@ -68,6 +64,8 @@
       <span class="tip-txt"><b>New to the script?</b><span>Meet the alphabet: 32 letter families, 7 vowel sounds each.</span></span>
       <span class="uc-link">Start ›</span>
     </button>
+
+    <button class="more-practice pet-card" id="h-pet" onclick="goNav('pet')"></button>
 
     <button class="more-practice" onclick="goNav('practice')">
       <span class="tile-ico">🎯</span><span class="tip-txt"><b>More practice</b><span>Listening, typing, Talk to… and 6 word games</span></span><span class="uc-link">›</span>
@@ -165,15 +163,7 @@
 
 
 <!-- CARDS -->
-<div class="screen" id="screen-cards">
-  <div class="page-header"><button class="back" onclick="goNav('prog')" aria-label="Back to Me">←</button><div class="page-title">Card collection</div></div>
-  <div class="coin-bar"><span>🪙</span><span id="cards-coins">0</span><span style="color:var(--smoke);font-size:0.7rem;font-weight:400;margin-left:0.25rem">coins</span></div>
-  <div class="cards-tabs">
-    <button class="ctab active" id="ctab-shop" onclick="switchCardsTab('shop')">Shop</button>
-    <button class="ctab" id="ctab-collection" onclick="switchCardsTab('collection')">Collection</button>
-  </div>
-  <div class="scroll-area" style="padding-bottom:80px" id="cards-content"></div>
-</div>
+
 
 <!-- PROGRESS -->
 <div class="screen" id="screen-wordbuild">
@@ -385,6 +375,30 @@
   </div>
 </div>
 
+<!-- ═══ PET ═══ -->
+<div class="screen" id="screen-pet">
+  <div class="page-header"><button class="back" onclick="goNav('prog')" aria-label="Back to Me">←</button><div class="page-title">Your pet</div></div>
+  <div class="scroll-area"><div class="ex-body" id="pet-body" style="padding-top:0"></div></div>
+</div>
+
+<!-- ═══ SHOP ═══ -->
+<div class="screen" id="screen-shop">
+  <div class="page-header"><button class="back" onclick="goNav(S.pet?'pet':'prog')" aria-label="Back">←</button><div class="page-title">Shop</div><span class="pill pill-coin" style="margin-left:auto">🪙 <span id="shop-coins">0</span></span></div>
+  <div class="seg" id="shop-tabs" style="margin:0 1rem 0.8rem"><button data-t="acc" onclick="shopTab='acc';renderShop()">Accessories</button><button data-t="food" onclick="shopTab='food';renderShop()">Food</button><button data-t="toy" onclick="shopTab='toy';renderShop()">Toys</button></div>
+  <div class="scroll-area"><div class="ex-body" id="shop-list" style="padding-top:0"></div></div>
+</div>
+
+<!-- ═══ AVATAR EDITOR ═══ -->
+<div class="screen" id="screen-avatar">
+  <div class="ex-hdr"><button class="back" onclick="goNav('prog')" aria-label="Cancel">✕</button><div style="flex:1;font-weight:800;text-align:center">Edit profile</div><button class="av-save" onclick="saveAvatar()">Save</button></div>
+  <div class="ex-body">
+    <div class="av-preview" id="av-preview"></div>
+    <label class="av-name-l">Display name<input class="av-name" id="av-name" maxlength="24" placeholder="Learner" autocomplete="off"></label>
+    <div class="seg" id="av-tabs"><button data-t="char" onclick="avSetTab('char')">Face</button><button data-t="color" onclick="avSetTab('color')">Colour</button><button data-t="pattern" onclick="avSetTab('pattern')">Pattern</button><button data-t="frame" onclick="avSetTab('frame')">Frame</button></div>
+    <div id="av-options"></div>
+  </div>
+</div>
+
 <!-- ═══ WELCOME (first run) ═══ -->
 <div class="screen" id="screen-welcome"><div class="ex-body wl-body" id="wl-body"></div></div>
 
@@ -454,18 +468,20 @@
 <script src="js/data/audio.js"></script>
 <script src="js/data/vocabulary.js"></script>
 <script src="js/data/fidel.js"></script>
-<script src="js/data/cards.js"></script>
 <script src="js/data/grammar.js"></script>
 <script src="js/data/achievements.js"></script>
 <script src="js/data/stories.js"></script>
 <script src="js/data/culture.js"></script>
 <script src="js/data/drills.js"></script>
+<script src="js/data/pets.js"></script>
 <script src="js/data/path.js"></script>
 <script src="js/tts.js"></script>
 <script src="js/app.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/path.js"></script>
 <script src="js/home.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/pet.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

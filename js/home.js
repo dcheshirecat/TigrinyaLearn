@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
    First-time setup (welcome flow), the Practice tab, and the "Me" tab
-   (progress + card collection). Loaded after path.js.
+   (progress, pet and shop). Loaded after path.js.
 ══════════════════════════════════════════════════════════════ */
 
 /* ── Welcome flow: 3 quick questions, then straight into Unit 1 ── */
@@ -91,25 +91,12 @@ function renderPractice(){
   $id('pr-weak-sub').textContent = weak ? weak + ' words you\'ve missed' : 'Words you get wrong collect here';
 }
 
-/* ── Me tab: card collection entry at the top of Progress ── */
-const _homeRenderProg = renderProg;
-renderProg = function(){
-  _homeRenderProg();
-  const list = $id('prog-list');
-  const owned = new Set(S.collection || []).size;
-  const el = document.createElement('button');
-  el.className = 'me-cards';
-  el.onclick = () => goNav('cards');
-  el.innerHTML = '<span class="me-cards-ico">🃏</span><span class="me-cards-txt"><b>Card collection</b><span>' + owned + ' of ' + ALL_CARDS.length + ' cards · ' + (S.coins || 0) + ' 🪙 to spend</span></span><span class="uc-link">Open ›</span>';
-  list.insertBefore(el, list.firstChild);
-};
-
 /* ── Navigation: init new tabs, keep "Me" highlighted on the card screens ── */
 const _homeGoNav = goNav;
 goNav = function(id){
   _homeGoNav(id);
   if (id === 'practice') renderPractice();
-  if (id === 'cards'){ const nb = $id('nb-prog'); if (nb) nb.classList.add('active'); }
+  if (['pet','shop','avatar'].includes(id)){ const nb = $id('nb-prog'); if (nb) nb.classList.add('active'); }
 };
 LESSON_SCREENS.add('welcome');
 

@@ -310,7 +310,7 @@ updateHome=function(){
   $id('h-xp').textContent=(S.xp-lxp)+' / '+(nxp-lxp)+' XP';$id('h-xpbar').style.width=pct+'%';
   $id('h-streak').textContent=S.best||0;
   $id('h-words').textContent=S.wl.filter(k=>!k.startsWith('A:')).length;
-  $id('h-coins').textContent=S.coins;$id('h-cards-ct').textContent=(S.collection||[]).length;
+  $id('h-coins').textContent=S.coins;
   const ds=currentDayStreak();$id('h-streak-line').innerHTML=ds?'🔥 <span id="h-days">'+ds+'</span>-day streak':'🌱 Start your streak today';
   const n=S.daily.n,goal=S.goal,C=213.6;
   $id('h-goal-n').textContent=Math.min(n,goal)===goal?'✓':n;

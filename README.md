@@ -17,7 +17,7 @@ js/data/                All learning content. Edit these to add or fix words
   path.js               The guided learning path: 15 units and the steps in each
   stories.js            Short stories and the conversation role-plays
   culture.js            Culture topics and dialect notes
-  cards.js              Trading cards and card packs
+  pets.js               Pets native to Eritrea, growth stages, shop items
   achievements.js       Achievements
   audio.js              AUDIO_FILES: maps Ge'ez text to recordings in audio/
 js/tts.js               Text-to-speech, plus playback of recorded audio
@@ -25,6 +25,8 @@ js/app.js               Core app: state, navigation, games, alphabet, cards, sto
 js/practice.js          Spaced-repetition review, Talk to…, Listen, Type it, keyboard
 js/path.js              Learning path, shared lesson layout, reward indicator
 js/home.js              First-run welcome flow, Practice tab, Me tab
+js/profile.js           Profile: avatar editor, level title, stats, weekly chart
+js/pet.js               Pet (hatch with XP, feed, play) and the Shop
 js/main.js              Startup
 tools/validate-data.js  Checks the content files for common mistakes
 tests/e2e.js            Plays through the app in a headless browser

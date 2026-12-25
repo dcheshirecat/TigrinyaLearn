@@ -13,7 +13,7 @@ const dataFiles = [...html.matchAll(/<script src="(js\/data\/[^"]+)"><\/script>/
 
 const ctx = vm.createContext({ console });
 for (const f of dataFiles) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-const D = vm.runInContext('({V,CATS,FIDEL,ALL_CARDS,PACKS,GRAMMAR_LESSONS,SB_EXERCISES,BD_EXERCISES,WB_WORDS,ACHS,STORIES,CONVOS,CULTURE_TOPICS,DIALECT_NOTES,GENDER_DRILLS,PATH_UNITS})', ctx);
+const D = vm.runInContext('({V,CATS,FIDEL,PETS,PET_STAGES,SHOP_ITEMS,GRAMMAR_LESSONS,SB_EXERCISES,BD_EXERCISES,WB_WORDS,ACHS,STORIES,CONVOS,CULTURE_TOPICS,DIALECT_NOTES,GENDER_DRILLS,PATH_UNITS})', ctx);
 
 const errors = [], warnings = [];
 const err = (where, msg) => errors.push(`${where}: ${msg}`);
@@ -58,10 +58,16 @@ D.BD_EXERCISES.forEach((e, i) => {
   if (joined !== e.tigrinya) err(at, `answer "${joined}" ≠ sentence "${e.tigrinya}"`);
 });
 
-/* 5. Cards */
-const ids = new Set();
-D.ALL_CARDS.forEach(c => { if (ids.has(c.id)) err(`ALL_CARDS ${c.id}`, 'duplicate id'); ids.add(c.id); });
-D.PACKS.forEach(p => { if (p.draw && !p.draw(0).length) err(`PACKS ${p.id}`, 'draw() returns no cards'); });
+/* 5. Pets and shop */
+const petIds = new Set();
+D.PETS.forEach(p => {
+  if (petIds.has(p.id)) err(`PETS ${p.id}`, 'duplicate id'); petIds.add(p.id);
+  if (p.ge && !p.src) err(`PETS ${p.id}`, 'a Tigrinya name needs a source (src)');
+  if (p.ge && !ETHIOPIC.test(p.ge)) err(`PETS ${p.id}`, 'Tigrinya name contains non-Ethiopic characters');
+  if (!D.SHOP_ITEMS.some(i => i.feeds === p.food)) err(`PETS ${p.id}`, `no shop food for "${p.food}"`);
+});
+const itemIds = new Set();
+D.SHOP_ITEMS.forEach(i => { if (itemIds.has(i.id)) err(`SHOP_ITEMS ${i.id}`, 'duplicate id'); itemIds.add(i.id); if (!(i.cost > 0)) err(`SHOP_ITEMS ${i.id}`, 'needs a price'); });
 
 /* 6. Conversations: exactly one correct choice per turn */
 D.CONVOS.forEach(cv => cv.turns.forEach((t, i) => {
