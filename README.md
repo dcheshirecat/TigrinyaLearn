@@ -24,6 +24,7 @@ js/tts.js               Text-to-speech, plus playback of recorded audio
 js/app.js               Core app: state, navigation, games, alphabet, cards, stories
 js/practice.js          Spaced-repetition review, Talk to…, Listen, Type it, keyboard
 js/path.js              Learning path, shared lesson layout, reward indicator
+js/home.js              First-run welcome flow, Practice tab, Me tab
 js/main.js              Startup
 tools/validate-data.js  Checks the content files for common mistakes
 tests/e2e.js            Plays through the app in a headless browser

@@ -21,10 +21,10 @@
 <!-- NAV -->
 <nav class="nav" aria-label="Main">
   <button class="nav-btn active" id="nb-home" onclick="goNav('home')" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Home</span></button>
+  <button class="nav-btn" id="nb-practice" onclick="goNav('practice')" aria-label="Practice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Practice</span></button>
   <button class="nav-btn" id="nb-learn" onclick="goNav('learn')" aria-label="Learn"><svg viewBox="0 0 24 24"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5Z"/><path d="M12 6v13.5"/></svg><span>Learn</span></button>
   <button class="nav-btn" id="nb-stories" onclick="goNav('stories')" aria-label="Stories"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9h8M8 12h5"/></svg><span>Stories</span></button>
-  <button class="nav-btn" id="nb-cards" onclick="goNav('cards')" aria-label="Cards"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg><span>Cards</span></button>
-  <button class="nav-btn" id="nb-prog" onclick="goNav('prog')" aria-label="Progress"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
+  <button class="nav-btn" id="nb-prog" onclick="goNav('prog')" aria-label="Me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></svg><span>Me</span></button>
 </nav>
 
 <!-- HOME -->
@@ -63,18 +63,15 @@
       <div class="hmr-go">Start</div>
     </button>
 
-    <div class="sec-label">Free practice</div>
-    <div class="tile-grid">
-      <button class="tile" onclick="startListen('pick')"><span class="tile-new">NEW</span><span class="tile-ico">🎧</span><span class="tile-name">Listen</span></button>
-      <button class="tile" onclick="startListen('type')"><span class="tile-new">NEW</span><span class="tile-ico">⌨️</span><span class="tile-name">Type it</span></button>
-      <button class="tile" onclick="startGender()"><span class="tile-new">NEW</span><span class="tile-ico">👥</span><span class="tile-name">Talk to…</span></button>
-      <button class="tile" onclick="startMode('quiz')"><span class="tile-ico">❓</span><span class="tile-name">Quiz</span></button>
-      <button class="tile" onclick="startMode('flash')"><span class="tile-ico">🃏</span><span class="tile-name">Flashcards</span></button>
-      <button class="tile" onclick="startMode('match')"><span class="tile-ico">🔗</span><span class="tile-name">Match</span></button>
-      <button class="tile" onclick="goNav('build')"><span class="tile-ico">🧩</span><span class="tile-name">Sentences</span></button>
-      <button class="tile" onclick="goNav('wordbuild')"><span class="tile-ico">🔡</span><span class="tile-name">Spell</span></button>
-      <button class="tile" onclick="startMode('search')"><span class="tile-ico">🔎</span><span class="tile-name">Word Hunt</span></button>
-    </div>
+    <button class="tip-card" id="h-script-tip" hidden onclick="openLearnTab('script')">
+      <span class="tip-ge ge">ሀ ለ ሐ</span>
+      <span class="tip-txt"><b>New to the script?</b><span>Meet the alphabet: 32 letter families, 7 vowel sounds each.</span></span>
+      <span class="uc-link">Start ›</span>
+    </button>
+
+    <button class="more-practice" onclick="goNav('practice')">
+      <span class="tile-ico">🎯</span><span class="tip-txt"><b>More practice</b><span>Listening, typing, Talk to… and 6 word games</span></span><span class="uc-link">›</span>
+    </button>
 
     <div class="sec-label">Study</div>
     <div class="wide-row">
@@ -169,7 +166,7 @@
 
 <!-- CARDS -->
 <div class="screen" id="screen-cards">
-  <div class="page-header"><div class="page-title">🃏 Card Collection</div></div>
+  <div class="page-header"><button class="back" onclick="goNav('prog')" aria-label="Back to Me">←</button><div class="page-title">Card collection</div></div>
   <div class="coin-bar"><span>🪙</span><span id="cards-coins">0</span><span style="color:var(--smoke);font-size:0.7rem;font-weight:400;margin-left:0.25rem">coins</span></div>
   <div class="cards-tabs">
     <button class="ctab active" id="ctab-shop" onclick="switchCardsTab('shop')">Shop</button>
@@ -212,7 +209,7 @@
 </div>
 
 <div class="screen" id="screen-prog">
-  <div class="page-header"><div class="page-title">📊 Progress</div></div>
+  <div class="page-header"><div class="page-title">Me</div></div>
   <div class="scroll-area" style="padding-bottom:80px"><div class="prog-list" id="prog-list"></div></div>
 </div>
 
@@ -360,6 +357,37 @@
 <!-- LEADERBOARD -->
 
 
+<!-- ═══ PRACTICE TAB ═══ -->
+<div class="screen" id="screen-practice">
+  <div class="page-header"><div class="page-title">Practice</div></div>
+  <div class="scroll-area">
+    <div class="sec-label" style="margin-top:0.2rem">Keep words fresh</div>
+    <div class="p-grid wide">
+      <button class="p-tile" onclick="startReview()"><span class="p-ico">🧠</span><span class="p-txt"><b>Daily Review</b><span id="pr-review-sub"></span></span></button>
+      <button class="p-tile" onclick="startWeak()"><span class="p-ico">🩹</span><span class="p-txt"><b>Practise your mistakes</b><span id="pr-weak-sub"></span></span></button>
+    </div>
+    <div class="sec-label">Skills</div>
+    <div class="p-grid">
+      <button class="p-tile" onclick="startListen('pick')"><span class="p-ico">🎧</span><span class="p-txt"><b>Listen</b><span>Hear a word, pick it</span></span></button>
+      <button class="p-tile" onclick="startListen('type')"><span class="p-ico">⌨️</span><span class="p-txt"><b>Type it</b><span>Spell in fidel</span></span></button>
+      <button class="p-tile" onclick="startGender()"><span class="p-ico">👥</span><span class="p-txt"><b>Talk to…</b><span>Man, woman or group</span></span></button>
+      <button class="p-tile" onclick="goNav('build')"><span class="p-ico">🧩</span><span class="p-txt"><b>Sentences</b><span>Put words in order</span></span></button>
+    </div>
+    <div class="sec-label">Word games</div>
+    <div class="p-grid">
+      <button class="p-tile" onclick="startMode('quiz')"><span class="p-ico">❓</span><span class="p-txt"><b>Quiz</b><span>Pick the meaning</span></span></button>
+      <button class="p-tile" onclick="startMode('flash')"><span class="p-ico">🃏</span><span class="p-txt"><b>Flashcards</b><span>Flip and recall</span></span></button>
+      <button class="p-tile" onclick="startMode('match')"><span class="p-ico">🔗</span><span class="p-txt"><b>Match</b><span>Pair words fast</span></span></button>
+      <button class="p-tile" onclick="startMode('search')"><span class="p-ico">🔎</span><span class="p-txt"><b>Word Hunt</b><span>Find hidden words</span></span></button>
+      <button class="p-tile" onclick="goNav('wordbuild')"><span class="p-ico">🔡</span><span class="p-txt"><b>Spell</b><span>Build from syllables</span></span></button>
+    </div>
+    <div class="sgap"></div>
+  </div>
+</div>
+
+<!-- ═══ WELCOME (first run) ═══ -->
+<div class="screen" id="screen-welcome"><div class="ex-body wl-body" id="wl-body"></div></div>
+
 <!-- ═══ LEARNING PATH ═══ -->
 <div class="screen" id="screen-path">
   <div class="page-header"><button class="back" onclick="goNav('home')" aria-label="Back">←</button><div class="page-title">Your path</div></div>
@@ -437,6 +465,7 @@
 <script src="js/app.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/path.js"></script>
+<script src="js/home.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

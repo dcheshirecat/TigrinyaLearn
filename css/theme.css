@@ -327,3 +327,54 @@ body:not(.in-lesson) .reward{top:calc(env(safe-area-inset-top,0px) + 12px)}
 .hm-review .hmr-go{background:var(--gold);color:#1b1309}
 .hm-review.calm{border-color:var(--border)}
 .hm-review.calm .hmr-go{background:var(--card3);color:var(--sand)}
+
+/* ═══ HOME tidy-up: tip + link to Practice ═══ */
+.tip-card,.more-practice{display:flex;align-items:center;gap:0.8rem;width:calc(100% - 2rem);margin:0.75rem 1rem 0;padding:0.85rem 0.95rem;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--border);color:var(--sand);text-align:left;cursor:pointer}
+.tip-card[hidden]{display:none}
+.tip-card{border-color:rgba(91,155,224,0.35);background:linear-gradient(135deg,rgba(91,155,224,0.12),var(--card))}
+.tip-ge{font-size:1.35rem;color:var(--blue);white-space:nowrap}
+.tip-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:0.12rem}
+.tip-txt b{font-size:0.92rem}
+.tip-txt span{font-size:0.74rem;color:var(--smoke);line-height:1.4}
+
+/* ═══ PRACTICE TAB ═══ */
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;margin:0 1rem}
+.p-grid.wide{grid-template-columns:1fr}
+.p-tile{display:flex;align-items:center;gap:0.7rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:0.85rem 0.8rem;color:var(--sand);text-align:left;cursor:pointer;min-height:68px}
+.p-tile:active{transform:scale(0.97);border-color:var(--gold)}
+.p-ico{font-size:1.5rem;width:40px;height:40px;border-radius:12px;background:var(--card3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.p-txt{display:flex;flex-direction:column;gap:0.1rem;min-width:0}
+.p-txt b{font-size:0.88rem}
+.p-txt span{font-size:0.7rem;color:var(--smoke);line-height:1.35}
+.p-grid.wide .p-tile{background:linear-gradient(135deg,#2c2017,var(--card))}
+
+/* ═══ ME TAB ═══ */
+.me-cards{display:flex;align-items:center;gap:0.8rem;width:100%;padding:0.9rem 1rem;border-radius:var(--r-md);background:linear-gradient(135deg,#25083a,var(--card));border:1px solid rgba(184,106,216,0.35);color:var(--sand);text-align:left;cursor:pointer}
+.me-cards-ico{font-size:1.7rem}
+.me-cards-txt{flex:1;display:flex;flex-direction:column;gap:0.1rem}
+.me-cards-txt span{font-size:0.74rem;color:var(--smoke)}
+
+/* ═══ WELCOME FLOW ═══ */
+.wl-body{padding-top:calc(env(safe-area-inset-top,0px) + 1rem)!important;min-height:100%}
+.wl-hero{text-align:center;padding-top:2.5rem}
+.wl-ge{font-size:4.2rem;color:var(--gold);line-height:1.1}
+.wl-title{font-size:1.7rem;font-weight:800;margin-top:0.5rem;letter-spacing:-0.02em}
+.wl-sub{font-size:0.92rem;color:var(--smoke);margin:0.5rem auto 0;max-width:20rem;line-height:1.5}
+.wl-letters{margin-top:2.2rem;font-size:2.4rem;letter-spacing:0.6rem;color:rgba(243,234,217,0.14)}
+.wl-foot{margin-top:auto;display:flex;flex-direction:column;gap:0.55rem;padding-top:1.2rem}
+.wl-small{text-align:center;font-size:0.74rem;color:var(--dim)}
+.wl-top{display:flex;align-items:center;gap:0.7rem}
+.wl-dots{flex:1;display:flex;gap:5px}
+.wl-dots i{flex:1;height:6px;border-radius:4px;background:rgba(243,234,217,0.1)}
+.wl-dots i.on{background:var(--gold)}
+.wl-skip{background:none;border:none;color:var(--smoke);font-weight:700;font-size:0.85rem;cursor:pointer;width:40px}
+.wl-q{font-size:1.45rem;font-weight:800;margin-top:1.2rem;letter-spacing:-0.01em;line-height:1.25}
+.wl-qsub{font-size:0.86rem;color:var(--smoke);margin-top:0.35rem;font-family:var(--font),var(--font-ge)}
+.wl-opts{display:flex;flex-direction:column;gap:0.55rem;margin-top:0.6rem}
+.wl-opt{flex-direction:row!important;align-items:center;gap:0.8rem!important;padding:0.85rem 0.95rem}
+.wl-opt.sel{border-color:var(--gold);background:rgba(226,177,60,0.1)}
+.wl-ico{font-size:1.5rem;width:42px;height:42px;border-radius:12px;background:var(--card3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wl-label{display:block;font-weight:800;font-size:0.95rem}
+.wl-plan{font-size:0.8rem;color:var(--smoke)}
+.wl-plan-row{font-size:0.86rem;color:var(--smoke);background:var(--card);border-radius:var(--r-md);padding:0.75rem 0.85rem;line-height:1.45}
+.wl-plan-row b{color:var(--sand)}

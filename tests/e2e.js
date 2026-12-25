@@ -24,6 +24,16 @@ const check = (cond, msg) => { console.log((cond ? '  ok   ' : '  FAIL ') + msg)
 
   await page.goto('file://' + path.join(root, 'index.html'));
   await page.waitForTimeout(500);
+  // First run: welcome flow → 3 questions → plan
+  check(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-welcome'), 'a new learner sees the welcome screen');
+  await shot('welcome');
+  await page.click('#wl-body .btn');
+  for (let q = 0; q < 3; q++) { await page.click('.wl-opt >> nth=' + (q === 2 ? 2 : 0)); await page.waitForTimeout(260); }
+  check(await page.evaluate(() => S.reason === 'heritage' && S.scriptLevel === 0 && S.goal === 30), 'welcome answers are saved (reason, script level, goal)');
+  await shot('welcome-plan');
+  await page.click('#wl-body .btn.ghost');
+  check(await page.evaluate(() => S.onboarded && document.querySelector('.screen.active').id === 'screen-home'), '"Look around first" lands on Home');
+  check(await page.isVisible('#h-script-tip'), 'Home suggests the alphabet to someone new to the script');
   await shot('home');
 
   // Scheduling maths
@@ -97,8 +107,18 @@ const check = (cond, msg) => { console.log((cond ? '  ok   ' : '  FAIL ') + msg)
   await page.evaluate(() => goNav('script'));
   check(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-learn'), 'old Alphabet screen redirects to Learn');
 
+  // Practice tab and Me tab
+  await page.evaluate(() => goNav('practice'));
+  check(await page.evaluate(() => document.getElementById('nb-practice').classList.contains('active')), 'Practice tab opens from the tab bar');
+  await shot('practice');
+  await page.click('.p-tile:has-text("Practise your mistakes")');
+  check(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-review' && rvQ.length > 0), '"Practise your mistakes" drills the words answered wrong');
+  await page.evaluate(() => goNav('prog'));
+  await page.click('.me-cards');
+  check(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-cards' && document.getElementById('nb-prog').classList.contains('active')), 'card collection opens from Me');
+
   // Every other screen opens
-  for (const id of ['learn', 'stories', 'cards', 'prog', 'path', 'build', 'wordbuild', 'home']) {
+  for (const id of ['learn', 'stories', 'cards', 'prog', 'practice', 'path', 'build', 'wordbuild', 'home']) {
     await page.evaluate(id => goNav(id), id);
     await page.waitForTimeout(120);
   }
