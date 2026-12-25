@@ -8,7 +8,7 @@ const GENDER_DRILLS=[
   {k:'you',en:'What is your name?',m:['ስምካ መን እዩ?','simka men iyu?'],f:['ስምኪ መን እዩ?','simki men iyu?'],p:['ስምኩም መን እዩ?','simkum men iyu?']},
   {k:'you',en:'Where are you from?',m:['ካብ ኣበይ ኢኻ?','kab abey ikha?'],f:['ካብ ኣበይ ኢኺ?','kab abey ikhi?'],p:['ካብ ኣበይ ኢኹም?','kab abey ikhum?']},
   {k:'you',en:'Please',m:['በጃኻ','bejakha'],f:['በጃኺ','bejakhi'],p:['በጃኹም','bejakhum']},
-  {k:'you',en:'Welcome!',m:['እንቋዕ ብደሓን መጻእካ',"inkwa'e bidehan metsa'ka"],f:['እንቋዕ ብደሓን መጻእኪ',"inkwa'e bidehan metsa'ki"],p:['እንቋዕ ብደሓን መጻእኩም',"inkwa'e bidehan metsa'kum"]},
+  {k:'you',en:'Welcome!',m:['እንቋዕ ደሓን መጻእካ',"inkwa'e dehan metsa'ka"],f:['እንቋዕ ደሓን መጻእኪ',"inkwa'e dehan metsa'ki"],p:['እንቋዕ ደሓን መጻእኩም',"inkwa'e dehan metsa'kum"]},
   {k:'you',en:'Come!',m:['ንዓ','ni\'a'],f:['ንዒ','ni\'i'],p:['ንዑ','ni\'u']},
   {k:'you',en:'Sit down',m:['ኮፍ በል','kof bel'],f:['ኮፍ በሊ','kof beli'],p:['ኮፍ በሉ','kof belu']},
   {k:'you',en:'Eat!',m:['ብላዕ','bila\''],f:['ብልዒ','bil\'i'],p:['ብልዑ','bil\'u']},

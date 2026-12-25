@@ -25,6 +25,14 @@ for (const f of dataFiles) {
   if (src.includes('།')) err(f, 'contains Tibetan shad "།" (U+0F0D) — use Ethiopic full stop "።" (U+1362)');
 }
 
+/* 1b. Every vocabulary word needs a source record (regenerate with tools/verify/verify_vocab.py) */
+const SRC = vm.runInContext('typeof WORD_SOURCES==="undefined"?null:WORD_SOURCES', ctx);
+if (!SRC) err('js/data/sources.js', 'missing — run tools/verify/verify_vocab.py');
+else D.CATS.forEach(c => D.V[c].words.forEach(w => {
+  if (!SRC[w.g]) err(`V.${c} ${w.g}`, 'no source record — check it against the sources and rerun tools/verify/verify_vocab.py');
+  else if (SRC[w.g].lvl === 'review') warn(`V.${c} ${w.g}`, 'not confirmed by any source yet (needs native-speaker review)');
+}));
+
 /* 2. Vocabulary */
 const ETHIOPIC = /^[ሀ-፿\s።፣፤፥፦፧?!.…\-]+$/;
 for (const c of D.CATS) {

@@ -21,7 +21,7 @@ const FIDEL=[
   {name:'w',sound:'like English "w"',forms:['ወ','ዉ','ዊ','ዋ','ዌ','ው','ዎ'],note:'"ወ" begins "ወዲ" (son) and "ወርቂ" (gold).'},
   {name:'z',sound:'like English "z"',forms:['ዘ','ዙ','ዚ','ዛ','ዜ','ዝ','ዞ'],note:'"ዝ" is a relative pronoun meaning "who/which".'},
   {name:'y',sound:'like English "y"',forms:['የ','ዩ','ዪ','ያ','ዬ','ይ','ዮ'],note:'"ይ" appears in many verb forms as a subject marker.'},
-  {name:'d',sound:'like English "d"',forms:['ደ','ዱ','ዲ','ዳ','ዴ','ድ','ዶ'],note:'"ዳቦ" (dabo/bread) starts with this character.'},
+  {name:'d',sound:'like English "d"',forms:['ደ','ዱ','ዲ','ዳ','ዴ','ድ','ዶ'],note:'"ድሙ" (dimu, cat) starts with this family.'},
   {name:'j',sound:'like English "j"',forms:['ጀ','ጁ','ጂ','ጃ','ጄ','ጅ','ጆ'],note:'Less common but important in loanwords.'},
   {name:'g',sound:'like English "g"',forms:['ገ','ጉ','ጊ','ጋ','ጌ','ግ','ጎ'],note:'"ጓል" (gwal/daughter) begins with this character.'},
   {name:'ṭ',sound:'ejective "t" — a sharp popped t',forms:['ጠ','ጡ','ጢ','ጣ','ጤ','ጥ','ጦ'],note:'Said with more tension in the throat than regular "t".'},

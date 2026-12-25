@@ -13,7 +13,7 @@ const ACHS=[
   {id:'gram5',nm:'Sentence Builder',ge:'ሰራሒ ሓሳብ',d:'Complete 5 sentence exercises',ico:'🏗️',xp:30,ok:s=>(s.sbCorrect||0)>=5},
   {id:'gram10',nm:'Grammar Expert',ge:'ሊቅ ሰዋስው',d:'Complete 10 sentence exercises',ico:'📝',xp:60,ok:s=>(s.sbCorrect||0)>=10},
   {id:'allcat',nm:'Completionist',ge:'ምሉእ ትምህርቲ',d:'Play all 14 word categories',ico:'🌍',xp:80,ok:s=>(s.visited||[]).length>=14},
-  {id:'lv5',nm:'Rising Star',ge:'ደይቦ ኮኾብ',d:'Reach Level 5',ico:'⭐',xp:75,ok:s=>lv(s.xp)>=5},
+  {id:'lv5',nm:'Rising Star',ge:'ደይቦ ኮኸብ',d:'Reach Level 5',ico:'⭐',xp:75,ok:s=>lv(s.xp)>=5},
   {id:'lv10',nm:'Tigrinya Adept',ge:'ፈላጢ ትግርኛ',d:'Reach Level 10',ico:'🌟',xp:150,ok:s=>lv(s.xp)>=10},
   {id:'tts10',nm:'Good Listener',ge:'ሰሚዒ',d:'Use TTS to listen 10 times',ico:'🔊',xp:20,ok:s=>(s.ttsCount||0)>=10},
   {id:'adopt',nm:'New Friend',ge:'ሓድሽ ዓርኪ',d:'Adopt a pet egg',ico:'🥚',xp:20,ok:s=>!!s.pet},

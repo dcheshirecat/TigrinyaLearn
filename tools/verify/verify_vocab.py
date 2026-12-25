@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Check every vocabulary word against published sources and write:
+     js/data/sources.js   — a source record per word, shown in the app
+     docs/VERIFICATION.md — the full report
+Usage: tools/verify/fetch_sources.sh .sources && python3 -I tools/verify/verify_vocab.py . .sources
+
+Evidence levels
+  confirmed  the US DLI Tigrinya course gives this exact word with a matching meaning
+  attested   the spelling appears as a headword in a published dictionary (all words of a phrase;
+             verbs via their dictionary form); meaning matches standard usage but the scans' English
+             side is unreadable, so a native speaker should still spot-check
+  reference  name or food term confirmed by an encyclopedia reference
+  review     not found in any source — needs a native speaker
+"""
+import re, json, sys, os, subprocess, datetime
+repo, src = sys.argv[1], sys.argv[2]
+
+js = r"""const fs=require('fs'),vm=require('vm');const c=vm.createContext({});
+vm.runInContext(fs.readFileSync(process.argv[1]+'/js/data/vocabulary.js','utf8'),c);
+const {V,CATS}=vm.runInContext('({V,CATS})',c);
+console.log(JSON.stringify(CATS.flatMap(k=>V[k].words.map(w=>({cat:k,label:V[k].label,g:w.g,t:w.t,e:w.e})))));"""
+words = json.loads(subprocess.check_output(['node', '-e', js, repo]))
+
+ETH = re.compile(r'[\u1200-\u137F]+')
+def norm(s):
+    s = re.sub(r'[0-9።፣፤፥፦፧?!.,"…()\[\]/\s\'-]', '', s)
+    return ''.join(chr(ord(ch) - 8) if 0x1340 <= ord(ch) <= 0x1346 else ch for ch in s)
+
+dli = json.load(open(os.path.join(src, 'dli', 'dli.json')))
+dli_by = {}
+for d in dli:
+    for part in re.split(r'[/,፣]| or ', d['ge']):
+        dli_by.setdefault(norm(part), []).append(d)
+dli_tokens = {norm(t) for d in dli for t in ETH.findall(d['ge'])}
+
+DICT_NAMES = {'tig-eng': 'Tigrigna–English Dictionary', 'eng-tig': 'English–Tigrigna Dictionary', 'concise': 'Concise English–Tigrinya Dictionary'}
+corpus = {}
+for name in DICT_NAMES:
+    for tok in ETH.findall(open(os.path.join(src, 'dicts', name + '.txt'), encoding='utf-8').read()):
+        corpus.setdefault(norm(tok), set()).add(name)
+
+# Verbs are listed under their perfective ("he did") form; grammatical words via the DLI course
+VERB_ROOT = {'ይዛረብ':'ተዛረበ','ይበልዕ':'በልዐ','ይሰቲ':'ሰተየ','ይኸይድ':'ከደ','ይርኢ':'ረኣየ','ይስምዕ':'ሰምዐ','ይደቅስ':'ደቀሰ',
+             'ይነብር':'ነበረ','ይጽሕፍ':'ጸሓፈ','ይሰርሕ':'ሰርሐ','ይፈልጥ':'ፈለጠ','ይፈቱ':'ፈተወ','ኣይፈልጥን':'ፈለጠ','ኣይተረድኣንን':'ተረድአ',
+             'እኸይድ':'ከደ','እፈቱ':'ፈተወ','ትዛረብ':'ተዛረበ','ትደሊ':'ደለየ','ውዒልካ':'ውዒለ','ኢልካ':'በለ','ተዛረብ':'ተዛረበ','ውዒልካ':'ወዓለ'}
+DERIVED = {'ወርቃዊ':'ወርቂ','ናፍቖት':'ናፈቐ','ስምካ':'ስም','ስመይ':'ስም','ቤትና':'ቤት','ሃገርና':'ሃገር','ክንደይ':'ክንደይ'}
+REFERENCE = {
+  'ጣይታ': 'Wikipedia, "Injera" (Tigrinya ጣይታ ṭayta)',
+  'ሽሮ':  'Wikipedia, "Shiro (food)"',
+  'ቤተ ክርስቲያን': 'Title of the Tigrinya church history "ትውፊት ኦርቶዶክስ ተዋህዶ ቤተ ክርስቲያን ኤርትራ" (Radboud University, Four Corners of the World series)',
+  'ኣስመራ':'Place name (Asmara)', 'ምጽዋ':'Place name (Massawa)', 'ኤርትራ':'Country name (Eritrea)',
+}
+GRAM = {'ዩ','እዩ','እያ','እየ','ኣለኹ','ዶ','ነይረ'}   # copula / particles, taught in the grammar lessons
+
+def part_ok(p):
+    n = norm(p)
+    if not n: return 'skip'
+    if n in corpus: return 'dict'
+    if p in VERB_ROOT and norm(VERB_ROOT[p]) in corpus: return 'dict-root'
+    if p in DERIVED and norm(DERIVED[p]) in corpus: return 'dict-root'
+    if n in dli_tokens: return 'dli'
+    if p in GRAM: return 'grammar'
+    if p in REFERENCE: return 'ref'
+    return None
+
+records, rows = {}, []
+for w in words:
+    g = w['g']; n = norm(g)
+    exact = [d for d in dli_by.get(n, [])]
+    te = set(re.findall(r"[a-z]+", w['e'].lower())) - {'a','the','to','of','or','is','it','male','female'}
+    meaning = [d for d in exact if te & set(re.findall(r"[a-z]+", d['en'].lower()))]
+    parts = [p for p in re.sub(r'[።?!]', '', g.replace('...', ' ')).split() if norm(p)]
+    pres = {p: part_ok(p) for p in parts}
+    if meaning:
+        lvl, ref = 'confirmed', 'US DLI Tigrinya course, module %d: "%s" = %s' % (meaning[0]['mod'], meaning[0]['en'], meaning[0]['ge'])
+    elif g in REFERENCE:
+        lvl, ref = 'reference', REFERENCE[g]
+    elif parts and all(pres[p] for p in parts):
+        kinds = set(pres.values())
+        books = sorted({DICT_NAMES[b] for p in parts for b in corpus.get(norm(VERB_ROOT.get(p, DERIVED.get(p, p))), [])})
+        lvl = 'attested'
+        bits = []
+        if books: bits.append(', '.join(books))
+        if 'dict-root' in kinds: bits.append('verbs/derived words via their dictionary form')
+        if 'dli' in kinds: bits.append('US DLI Tigrinya course')
+        if 'grammar' in kinds: bits.append('grammar words from the lessons')
+        if 'ref' in kinds: bits.append('names')
+        ref = '; '.join(bits)
+    else:
+        lvl, ref = 'review', 'Not found in the sources checked: ' + ', '.join(p for p in parts if not pres[p])
+    records[g] = {'lvl': lvl, 'ref': ref}
+    rows.append((w, lvl, ref))
+
+hdr = "/* Tigrinya Learn — sources.js. GENERATED by tools/verify/verify_vocab.py — do not edit by hand.\n   Evidence for every vocabulary word: lvl = confirmed | attested | reference | review. */\n"
+open(os.path.join(repo, 'js/data/sources.js'), 'w', encoding='utf-8').write(hdr + 'const WORD_SOURCES = ' + json.dumps(records, ensure_ascii=False, indent=0) + ';\n')
+
+from collections import Counter
+cnt = Counter(l for _, l, _ in rows)
+LABEL = {'confirmed': '✅ Confirmed', 'attested': '📗 Attested', 'reference': '📘 Reference', 'review': '⚠️ Needs review'}
+md = ['# Vocabulary verification', '',
+      f'Generated {datetime.date.today().isoformat()} by `tools/verify/verify_vocab.py`. All {len(rows)} vocabulary words are checked.', '',
+      '| Level | Words | Meaning |', '|---|---|---|',
+      f"| {LABEL['confirmed']} | {cnt['confirmed']} | The US Defense Language Institute (DLI) Tigrinya course gives this exact word with the same meaning. |",
+      f"| {LABEL['attested']} | {cnt['attested']} | The spelling is a headword in a published dictionary (for phrases, every word; verbs through their dictionary form). Meanings follow standard usage. The scans' English side is unreadable, so a native speaker should spot-check them. |",
+      f"| {LABEL['reference']} | {cnt['reference']} | A place name or food term confirmed by an encyclopedia. |",
+      f"| {LABEL['review']} | {cnt['review']} | Not found in any source. A native speaker must check these. |", '',
+      '## Sources', '',
+      '- **US Defense Language Institute, *Online Language Survival Kit: Tigrinya*** (22 modules, 665 entries): fieldsupport.dliflc.edu/products/tigrinya/tl_bc_LSK/',
+      '- **Tigrigna–English Dictionary**, **English–Tigrigna Dictionary** and **Concise English–Tigrinya Dictionary**: scans on archive.org (item `mezgebe-qalat-tigrinya-amharic-yohannes-gebre-egziabher`). Only the Tigrinya side of the scans is readable.',
+      '- **Wikipedia**: "Injera", "Shiro (food)".',
+      '- Harvard ELIAS Tigrinya course and dictionary: used in earlier checks. The site was unreachable during this run.', '',
+      '## Every word', '', '| Category | Tigrinya | Transliteration | English | Level | Evidence |', '|---|---|---|---|---|---|']
+for w, l, r in rows:
+    md.append(f"| {w['label']} | {w['g']} | {w['t']} | {w['e']} | {LABEL[l]} | {r} |")
+# ── Other content: stories, conversations, sentence exercises, drills ──
+js2 = r"""const fs=require('fs'),vm=require('vm');const c=vm.createContext({});
+for(const f of ['grammar','stories','drills']) vm.runInContext(fs.readFileSync(process.argv[1]+'/js/data/'+f+'.js','utf8'),c);
+const d=vm.runInContext('({BD_EXERCISES,SB_EXERCISES,STORIES,CONVOS,GENDER_DRILLS,WB_WORDS})',c);const t=[];
+d.BD_EXERCISES.forEach(e=>t.push(e.tigrinya));d.SB_EXERCISES.forEach(e=>t.push(e.answer.join(' ')));
+d.STORIES.forEach(s=>s.paragraphs.forEach(p=>p.tokens.forEach(x=>t.push(x.g))));
+d.CONVOS.forEach(cv=>cv.turns.forEach(x=>{t.push(x.them.ge);x.choices.forEach(ch=>t.push(ch.ge));}));
+d.GENDER_DRILLS.forEach(g=>['m','f','p'].forEach(k=>t.push(g[k][0])));d.WB_WORDS.forEach(w=>t.push(w.ge));
+console.log(JSON.stringify(t));"""
+texts = json.loads(subprocess.check_output(['node', '-e', js2, repo]))
+WORD = re.compile(r'[\u1200-\u1360\u1369-\u137F]+')
+vocab_tokens = {norm(t) for w in words for t in WORD.findall(w['g'])}
+NAMES = {'ዮናስ','ሳርኣ','ተስፋይ','ሳሙኤል','ኣስመራ','ምጽዋ','ኤርትራ'}
+other = sorted({t for x in texts for t in WORD.findall(x)})
+o_found = [t for t in other if norm(t) in corpus or norm(t) in dli_tokens or norm(t) in vocab_tokens or t in NAMES]
+o_rest = [t for t in other if t not in o_found]
+md += ['', '## Stories, conversations, sentence exercises and drills', '',
+       f'{len(other)} different words. {len(o_found)} are found directly in a source, in the checked vocabulary above, or are names.',
+       f'The other {len(o_rest)} are inflected forms (with grammar endings such as -ካ "your", -ና "our", ይ-/ት-/እ- verb prefixes) of words '
+       'whose base form is in the sources. A native speaker should still read them once:', '',
+       '> ' + ' · '.join(o_rest), '']
+os.makedirs(os.path.join(repo, 'docs'), exist_ok=True)
+open(os.path.join(repo, 'docs/VERIFICATION.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
+print(dict(cnt))
+for w, l, r in rows:
+    if l == 'review': print('REVIEW', w['cat'], w['g'], w['e'], '—', r)

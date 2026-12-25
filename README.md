@@ -20,6 +20,7 @@ js/data/                All learning content. Edit these to add or fix words
   pets.js               Pets native to Eritrea, growth stages, shop items
   achievements.js       Achievements
   audio.js              AUDIO_FILES: maps Ge'ez text to recordings in audio/
+  sources.js            GENERATED: where each word was verified (shown in the app)
 js/tts.js               Text-to-speech, plus playback of recorded audio
 js/app.js               Core app: state, navigation, games, alphabet, cards, stories
 js/practice.js          Spaced-repetition review, Talk to…, Listen, Type it, keyboard
@@ -27,8 +28,11 @@ js/path.js              Learning path, shared lesson layout, reward indicator
 js/home.js              First-run welcome flow, Practice tab, Me tab
 js/profile.js           Profile: avatar editor, level title, stats, weekly chart
 js/pet.js               Pet (hatch with XP, feed, play) and the Shop
+js/sources-ui.js        Shows each word's source on flashcards and in Daily Review
 js/main.js              Startup
 tools/validate-data.js  Checks the content files for common mistakes
+tools/verify/           Checks every word against published sources (see docs/VERIFICATION.md)
+docs/VERIFICATION.md    Per-word evidence report
 tests/e2e.js            Plays through the app in a headless browser
 CORRECTIONS.md          Accuracy review log, with items still awaiting a native speaker
 ```
@@ -70,6 +74,15 @@ Step codes:
 | `build` | 5 sentence-building exercises |
 
 `tools/validate-data.js` checks that every step points at content that exists.
+
+## Checking words against sources
+
+Every vocabulary word must have a source record, and `validate-data.js` fails if one is missing. After adding or changing words, run:
+
+```
+tools/verify/fetch_sources.sh .sources                 # US DLI Tigrinya course + 3 dictionaries
+python3 -I tools/verify/verify_vocab.py . .sources     # writes js/data/sources.js and docs/VERIFICATION.md
+```
 
 ## Adding native-speaker audio
 

@@ -129,3 +129,46 @@ The male, female and plural forms in the "Talk to…" drills (`GENDER_DRILLS` in
 - Words for ostrich, ibex, gazelle and wild donkey.
 - The level titles on the profile: ጀማሪ, ተማሃራይ, ተዛራቢ, ክኢላ, ሊቅ.
 - The achievement names ሓድሽ ዓርኪ and ቀዳማይ ዕድጊ.
+
+## Source check of every word (December 2026)
+
+All 180 vocabulary words were checked against:
+- the **US Defense Language Institute (DLI) Tigrinya course** (665 entries)
+- three **published Tigrinya/English dictionaries** (archive.org scans)
+
+Results:
+- **72 confirmed:** same word and meaning in the DLI course.
+- **103 attested:** the spelling appears in published dictionaries.
+- **5 cited:** confirmed by a reference.
+- **None unsourced.**
+
+The per-word evidence is in `docs/VERIFICATION.md`.
+
+**Changed because a source disagreed:**
+
+| Was | Now | Meaning | Why |
+|---|---|---|---|
+| ዳቦ | ባኒ | bread | DLI + 3 dictionaries; Eritrean usage, from Italian *pane* |
+| እንጀራ | ጣይታ | injera | Tigrinya name per Wikipedia; እንጀራ is Amharic. Also updated in the sentence exercises |
+| ዝናም | ዝናብ | rain | DLI + dictionaries |
+| ኣባሓጎ | ኣቦሓጎ | grandfather | DLI + 3 dictionaries |
+| ይቕሬታ | ይቕረታ | sorry | dictionary spelling |
+| ኣይፋል | ኣይኰነን | no | DLI. ኣይፋልን ("no, thanks") is noted |
+| ሕቖ | ሕቆ | back | dictionary spelling |
+| ኮኾብ | ኮኸብ | star | dictionary spelling |
+| ቁጥዓ | ሕርቃን | anger | dictionary |
+| ሱሪ | ስረ | trousers | dictionaries; ሱሪ is Amharic |
+| ሸሚዝ | ካሚቻ | shirt | dictionary; ሸሚዝ is Amharic |
+| ክራባታ | ክራቫት | necktie | dictionary |
+| ሮዛ (pink) | ሓሙኽሸታይ (grey) | — | no source for pink; grey is in DLI |
+| ምምህርቲ | መምህርቲ | teacher (female) | DLI መምህር |
+| ገፋፊ ዓሳ | ገፋፍ ዓሳ | fisherman | DLI |
+| ለጋሲ | ለጋስ | generous | dictionary |
+| እንቋዕ ብደሓን መጻእካ | እንቋዕ ደሓን መጻእካ | welcome | DLI form; both are common |
+
+**Notes added for variants both sources accept:**
+- ሓብቲ / ሓፍቲ (sister)
+- ጎቦ / እምባ (mountain)
+- ሆስፒታል / ኣስቢዳለ (hospital)
+- ቤት / ገዛ (house)
+- ዓባይ / እነሓጎ (grandmother)
