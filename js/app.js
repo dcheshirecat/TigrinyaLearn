@@ -5,7 +5,7 @@ let S=(()=>{try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r);}catc
 })();
 let mode=null,cat=null,currentGrammarTab=0,currentCardsTab='shop',currentScriptTab='chart';
 let fcDeck=[],fcIdx=0,fcFlipped=false,fcReview=[];
-let qDeck=[],qIdx=0,qDone=false,qSesErr=0;
+let qDeck=[],qIdx=0,qDone=false,qSesErr=0,qGeToEn=true;
 let mPairs=[],mSel=null,mFound=0,mTI=null,mSecs=0;
 let wsGrid=[],wsTarget=[],wsSel=[],wsFound=[],wsDragging=false,wsPlaced=[];
 let sbExIdx=0,writeXPclaimed=false,rqDoneFlag=false,rqQueue=[];
@@ -79,6 +79,9 @@ function launch(m,c){cat=c;visitCat(c);currentWord=null;if(m==='flash')startFlas
 function startFlash(c){fcDeck=shuf([...V[c].words]);fcReview=[];fcIdx=0;fcFlipped=false;showFC();goNav('flash');}
 function showFC(){
   const w=fcDeck[fcIdx];currentWord=w;
+  const card=document.getElementById('flashcard');
+  card.classList.add('no-anim');card.classList.remove('flipped');void card.offsetWidth;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.remove('no-anim')));
   document.getElementById('fc-ge').textContent=w.g;
   document.getElementById('fc-en').textContent=w.e;
   document.getElementById('fc-tr').textContent=w.t;
@@ -88,7 +91,7 @@ function showFC(){
   document.getElementById('fc-prog').textContent=(fcIdx+1)+'/'+fcDeck.length;
   document.getElementById('fc-str').textContent='⚡ '+S.streak;
   document.getElementById('fc-btns').style.display='none';
-  fcFlipped=false;document.getElementById('flashcard').classList.remove('flipped');
+  fcFlipped=false;
 }
 function fcFlip(){if(!fcFlipped){fcFlipped=true;document.getElementById('flashcard').classList.add('flipped');document.getElementById('fc-btns').style.display='flex';}}
 function fcAns(knew){
@@ -104,10 +107,12 @@ function fcAns(knew){
 function startQuiz(c){qDeck=srWeightedDeck(c);qIdx=0;qDone=false;qSesErr=0;showQ();goNav('quiz');}
 function showQ(){
   qDone=false;const w=qDeck[qIdx%qDeck.length];currentWord=w;
-  const geToEn=Math.random()>0.35;
-  document.getElementById('q-ge').textContent=w.g;
+  const geToEn=Math.random()>0.35;qGeToEn=geToEn;
+  const qge=document.getElementById('q-ge');
+  qge.textContent=geToEn?w.g:w.e;qge.classList.toggle('ge',geToEn);qge.classList.toggle('q-en',!geToEn);
   document.getElementById('q-tr').textContent=geToEn?w.t:'';
-  document.getElementById('q-prompt').textContent=geToEn?'What does this mean in English?':'Which Tigrinya word means "'+w.e+'"?';
+  document.getElementById('q-tts').hidden=!geToEn;
+  document.getElementById('q-prompt').textContent=geToEn?'What does this mean in English?':'Which Tigrinya word means this?';
   document.getElementById('qz-prog').textContent=(pathCtx&&pathCtx.type==='quiz')?(qIdx+1)+' / '+PATH_QUIZ_LEN:((qIdx%10)+1)+' / 10';
   const badge=document.getElementById('q-sr-badge');if(badge){const b=srBadge(w,cat);badge.innerHTML=b;badge.style.display=b?'inline-block':'none';}
   document.getElementById('qz-str').textContent='⚡ '+S.streak;
@@ -124,7 +129,8 @@ function ansQ(chosen,correct,opts,word,ev){
   if(ok){S.cor++;S.streak++;if(S.streak>S.best)S.best=S.streak;markWord(cat,word);addXP(15+(S.streak>=5?5:0),ev.clientX,ev.clientY);addCoins(3,ev.clientX,ev.clientY-30);checkAch();}
   else{S.streak=0;qSesErr++;}
   save();document.getElementById('qz-str').textContent='⚡ '+S.streak;
-  document.getElementById('q-result').innerHTML='<div class="result-box '+(ok?'rc':'rw')+'"><div class="rv">'+(ok?'✓ Correct!':'✗ Answer: '+opts[correct].e)+'</div><div class="rn">'+word.n+'</div></div><button class="next-btn" onclick="nextQ()">Next →</button>';
+  document.getElementById('q-tts').hidden=false;
+  document.getElementById('q-result').innerHTML='<div class="result-box '+(ok?'rc':'rw')+'"><div class="rv">'+(ok?'✓ Correct!':'✗ Answer: '+(qGeToEn?opts[correct].e:'<span class="ge">'+opts[correct].g+'</span>'))+'</div><div class="rn">'+(qGeToEn?'':(ok?'<span class="ge" style="color:var(--sand)">'+word.g+'</span> · ':'')+'<i style="color:var(--gold)">'+word.t+'</i><br>')+word.n+'</div></div><button class="next-btn" onclick="nextQ()">Next →</button>';
 }
 function nextQ(){qIdx++;if(qIdx>0&&qIdx%qDeck.length===0){if(qSesErr===0){S.perfectQuiz++;save();checkAch();toast('💎 Perfect round!');}qDeck=shuf([...V[cat].words]);qSesErr=0;}showQ();}
 

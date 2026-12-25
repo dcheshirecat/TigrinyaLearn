@@ -127,6 +127,21 @@ const check = (cond, msg) => { console.log((cond ? '  ok   ' : '  FAIL ') + msg)
   await page.click('.opt >> nth=0');
   check(await page.isVisible('#q-result .result-box'), 'quiz still works');
 
+  // Regression: "Which Tigrinya word means …?" must not show the answer on the card or play it
+  const leak = await page.evaluate(() => {
+    const r = Math.random; Math.random = () => 0.1;   // forces the English → Tigrinya question type
+    try { launch('quiz', CATS[0]); } finally { Math.random = r; }
+    const w = qDeck[qIdx % qDeck.length], card = document.querySelector('.quiz-word');
+    return { shown: card.innerText.includes(w.g), audio: document.getElementById('q-tts').offsetParent !== null, prompt: document.getElementById('q-prompt').textContent };
+  });
+  check(!leak.shown && !leak.audio, 'quiz "pick the Tigrinya" question hides the answer on the card and its audio (' + leak.prompt + ')');
+
+  // Regression: after "Got it", the card resets to its front instantly, so the next meaning never flashes
+  await page.evaluate(() => launch('flash', CATS[1]));
+  await page.click('#flashcard'); await page.waitForTimeout(600);
+  const flash = await page.evaluate(() => { fcAns(true); return getComputedStyle(document.querySelector('.fc-inner')).transform; });
+  check(flash === 'none', 'next flashcard starts face-down with no flip animation (transform: ' + flash + ')');
+
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll end-to-end checks passed.');
