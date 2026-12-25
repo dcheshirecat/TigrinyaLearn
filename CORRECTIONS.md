@@ -120,12 +120,12 @@ The male, female and plural forms in the "Talk to…" drills (`GENDER_DRILLS` in
 |---|---|---|---|
 | African elephant | ሓርማዝ (harmaz) | Harvard ELIAS dictionary; Wikipedia "Tigrinya grammar" (plural ሓራምዝ) | Eritrea's report to the Convention on Biological Diversity lists the elephant as endangered nationally; a small population lives in Gash-Barka |
 | Dromedary camel | ገመል (gemel) | ELIAS Tigrinya lesson 29 (Animals) | — |
-| African wild ass | not confirmed; shown as "relative of the donkey, ኣድጊ" | ኣድጊ = donkey: ELIAS dictionary | Survives in the wild only in the Danakil Desert of Eritrea and Ethiopia (Oryx/Cambridge 2023; CMS listing proposal by Eritrea) |
+| African wild donkey | not confirmed; shown as "relative of the donkey, ኣድጊ" | ኣድጊ = donkey: ELIAS dictionary | Survives in the wild only in the Danakil Desert of Eritrea and Ethiopia (Oryx/Cambridge 2023; CMS listing proposal by Eritrea) |
 | Hamadryas baboon | ህበይ (hibey) | ELIAS lesson 30; Tigrigna–English dictionary (ህበይ = monkey) | — |
 | Nubian ibex | **not confirmed**, shown in English only | — | Yob Wildlife Reserve set up in 1959 to protect it |
 | Dorcas gazelle | **not confirmed**, shown in English only | — | Found on the coastal plains and in Gash-Barka (general wildlife sources; weaker) |
 
 **For a native speaker to check:**
-- Words for ostrich, ibex, gazelle and wild ass.
+- Words for ostrich, ibex, gazelle and wild donkey.
 - The level titles on the profile: ጀማሪ, ተማሃራይ, ተዛራቢ, ክኢላ, ሊቅ.
 - The achievement names ሓድሽ ዓርኪ and ቀዳማይ ዕድጊ.

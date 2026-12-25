@@ -9,7 +9,7 @@ const PETS = [
   {id:'camel',    em:'🐪', en:'Dromedary camel',   ge:'ገመል',  tr:'gemel',  src:'ELIAS Tigrinya lesson 29 (Animals)',
    habitat:'desert',  food:'leaves', egg:['#d9b27a','#b88b4f'],
    fact:'Camels carry people and goods across Eritrea\'s hot lowlands and Red Sea coast.'},
-  {id:'wildass',  em:'🫏', alt:'🐴', en:'African wild ass', ge:null, tr:null, rel:'a wild relative of the donkey, ኣድጊ (adgi)', src:'ELIAS dictionary (ኣድጊ = donkey)',
+  {id:'wilddonkey', em:'🫏', alt:'🐴', en:'African wild donkey', ge:null, tr:null, rel:'a wild relative of the donkey, ኣድጊ (adgi)', src:'ELIAS dictionary (ኣድጊ = donkey)',
    habitat:'desert',  food:'grain', egg:['#c9b8a3','#8f7d68'],
    fact:'One of the rarest animals on Earth: the last wild ones live in the Danakil Desert of Eritrea and Ethiopia.'},
   {id:'baboon',   em:'🐒', en:'Hamadryas baboon',  ge:'ህበይ',  tr:'hibey',  src:'ELIAS Tigrinya lesson 30; Tigrigna–English dictionary (ህበይ = monkey)',
